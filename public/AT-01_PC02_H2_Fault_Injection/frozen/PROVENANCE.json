@@ -1,0 +1,11 @@
+{
+  "probe_id": "PC-02",
+  "test_suite": "AT-01_PC02_H2_Fault_Injection",
+  "source_repository": "https://github.com/arielwilliam1986-source/SDV-SDI_SGM",
+  "source_commit": "cc120f96d25663864a938cf848d0596d1ab797c5",
+  "source_path": "herramientas/fase0_termux_6g1/sonda_pc02_soundfile_io.py",
+  "raw_url": "https://raw.githubusercontent.com/arielwilliam1986-source/SDV-SDI_SGM/cc120f96d25663864a938cf848d0596d1ab797c5/herramientas/fase0_termux_6g1/sonda_pc02_soundfile_io.py",
+  "sha256": "428f43e669471504a7e53d2ca57869c300f23659e113fc3f5f49479c7105081f",
+  "frozen_mode": "0444",
+  "notes": "Copia congelada de solo lectura; sin ejecucion de sonda Fase 0 ni acceso a Termux."
+}

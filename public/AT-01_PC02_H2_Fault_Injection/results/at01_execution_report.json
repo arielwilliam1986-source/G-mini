@@ -1,0 +1,102 @@
+{
+  "mission": "AT-01 — PC-02 H2 Fault-Injection",
+  "timestamp_utc": "2026-12-01T02:27:02.343779+00:00",
+  "frozen_source": {
+    "path": "AT-01_PC02_H2_Fault_Injection/frozen/sonda_pc02_soundfile_io.py",
+    "expected_sha256": "428f43e669471504a7e53d2ca57869c300f23659e113fc3f5f49479c7105081f",
+    "actual_sha256": "428f43e669471504a7e53d2ca57869c300f23659e113fc3f5f49479c7105081f",
+    "sha256_match": true
+  },
+  "environment": {
+    "os": "Linux-4.19.0-gvisor-x86_64-with-glibc2.36",
+    "system": "Linux",
+    "release": "4.19.0-gvisor",
+    "machine": "x86_64",
+    "python_version": "3.11.2 (main, Oct  7 2026, 12:35:07) [GCC 12.2.0]",
+    "dependencies": {
+      "numpy": null,
+      "soundfile": null,
+      "cffi": null,
+      "scipy": null,
+      "pytest": null
+    }
+  },
+  "summary": {
+    "tests_run": 11,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "was_successful": true
+  },
+  "cases": [
+    {
+      "test": "test_00_baseline_b1_and_b2_pass_and_close_all_fds",
+      "status": "PASS"
+    },
+    {
+      "test": "test_01_b1_r2_constructor_failure_closes_r1_and_anchor",
+      "status": "PASS"
+    },
+    {
+      "test": "test_01b_b1_r2_open_failure_after_r1_open_closes_r1_and_anchor",
+      "status": "PASS"
+    },
+    {
+      "test": "test_02_b2_q2_constructor_failure_closes_q1_and_anchor",
+      "status": "PASS"
+    },
+    {
+      "test": "test_02b_b2_q2_open_failure_after_q1_open_closes_both_fds_and_anchor",
+      "status": "PASS"
+    },
+    {
+      "test": "test_03_open_failure_after_reader_construction_releases_resources",
+      "status": "PASS"
+    },
+    {
+      "test": "test_04_close_failure_never_returns_pass",
+      "status": "PASS"
+    },
+    {
+      "test": "test_05_final_anchor_verification_failure_never_returns_pass",
+      "status": "PASS"
+    },
+    {
+      "test": "test_06_ordinary_exception_in_b1_still_executes_b2",
+      "status": "PASS"
+    },
+    {
+      "test": "test_07_keyboard_interrupt_and_system_exit_propagate_with_cleanup",
+      "status": "PASS"
+    },
+    {
+      "test": "test_08_independence_of_reference_copies_and_mutable_state",
+      "status": "PASS"
+    }
+  ],
+  "not_run_paths": [
+    {
+      "id": "native_libsndfile_cffi_and_numpy",
+      "status": "NOT_RUN",
+      "reason": "numpy, soundfile y cffi nativo no estan instalados en el contenedor; los dobles sustituyen unicamente np_mod y sf_mod."
+    },
+    {
+      "id": "phase0_probe_main_and_termux",
+      "status": "NOT_RUN",
+      "reason": "Excluido explicitamente por las instrucciones AT-01 (no ejecutar sonda Fase 0 ni Termux)."
+    }
+  ],
+  "empirical_findings": [
+    {
+      "id": "H2-F1",
+      "component": "B2ReopenVerifiedReader.close (lineas 809-819)",
+      "finding": "Cuando sf_obj.close() lanza Exception, close() asigna ST_CLOSE_ATTEMPTED_UNCONFIRMED y ejecuta return antes de os.close(fd_r). Con closefd=False, fd_r queda abierto en kernel (verificado en test_04 subcaso 4b). El evaluador B2 aun reporta FAIL/close correctamente."
+    },
+    {
+      "id": "H2-F2",
+      "component": "_PreadVirtualState.record_exc (lineas 495-500)",
+      "finding": "SystemExit lanzado fuera del callback CFFI (sf_readf_double / SoundFile.read) se propaga tras cerrar recursos (test_07 7b/7d). SystemExit lanzado dentro de _cb_read (os.pread) se captura en sticky_error y se convierte en LecturaVirtualFallida6G1 (FAIL/read) cerrando igualmente todos los recursos (test_07 7e)."
+    }
+  ],
+  "unittest_output": "test_00_baseline_b1_and_b2_pass_and_close_all_fds (test_at01_pc02_h2_fault_injection.TestAT01PC02H2FaultInjection.test_00_baseline_b1_and_b2_pass_and_close_all_fds) ... ok\ntest_01_b1_r2_constructor_failure_closes_r1_and_anchor (test_at01_pc02_h2_fault_injection.TestAT01PC02H2FaultInjection.test_01_b1_r2_constructor_failure_closes_r1_and_anchor) ... ok\ntest_01b_b1_r2_open_failure_after_r1_open_closes_r1_and_anchor (test_at01_pc02_h2_fault_injection.TestAT01PC02H2FaultInjection.test_01b_b1_r2_open_failure_after_r1_open_closes_r1_and_anchor) ... ok\ntest_02_b2_q2_constructor_failure_closes_q1_and_anchor (test_at01_pc02_h2_fault_injection.TestAT01PC02H2FaultInjection.test_02_b2_q2_constructor_failure_closes_q1_and_anchor) ... ok\ntest_02b_b2_q2_open_failure_after_q1_open_closes_both_fds_and_anchor (test_at01_pc02_h2_fault_injection.TestAT01PC02H2FaultInjection.test_02b_b2_q2_open_failure_after_q1_open_closes_both_fds_and_anchor) ... ok\ntest_03_open_failure_after_reader_construction_releases_resources (test_at01_pc02_h2_fault_injection.TestAT01PC02H2FaultInjection.test_03_open_failure_after_reader_construction_releases_resources) ... ok\ntest_04_close_failure_never_returns_pass (test_at01_pc02_h2_fault_injection.TestAT01PC02H2FaultInjection.test_04_close_failure_never_returns_pass) ... ok\ntest_05_final_anchor_verification_failure_never_returns_pass (test_at01_pc02_h2_fault_injection.TestAT01PC02H2FaultInjection.test_05_final_anchor_verification_failure_never_returns_pass) ... ok\ntest_06_ordinary_exception_in_b1_still_executes_b2 (test_at01_pc02_h2_fault_injection.TestAT01PC02H2FaultInjection.test_06_ordinary_exception_in_b1_still_executes_b2) ... ok\ntest_07_keyboard_interrupt_and_system_exit_propagate_with_cleanup (test_at01_pc02_h2_fault_injection.TestAT01PC02H2FaultInjection.test_07_keyboard_interrupt_and_system_exit_propagate_with_cleanup) ... ok\ntest_08_independence_of_reference_copies_and_mutable_state (test_at01_pc02_h2_fault_injection.TestAT01PC02H2FaultInjection.test_08_independence_of_reference_copies_and_mutable_state) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 1.916s\n\nOK\n"
+}
