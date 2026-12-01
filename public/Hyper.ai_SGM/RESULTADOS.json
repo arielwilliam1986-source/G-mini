@@ -1,0 +1,56 @@
+{
+  "mission_id": "HYPER-TRANSFER-01",
+  "executor": "HyperAI Agent",
+  "date": "2026-12-01",
+  "workspace": "8as6up6agspg",
+  "workspace_path": "/hyperai/home/HYPER-TRANSFER-01",
+  "endpoint": "https://flzrrzhggl3t-8as6up6agspg.gear.hyperai.host/",
+  "transfer_method": "HTTP estatico (python3 -m http.server) en el puerto 8080 del contenedor, alcance limitado a la carpeta de la mision",
+  "files": [
+    {
+      "name": "INFORME.md",
+      "size_bytes": 2707,
+      "sha256": "95989baa1e7f50ed35e3cbf80bbf74ecc2063afa80fcbca92827edd9b0a7cfa7"
+    },
+    {
+      "name": "METODOLOGIA.md",
+      "size_bytes": 3816,
+      "sha256": "10ad076f33d84cbf03db706c80cd45eafbed1b9c31917fba559894f43808fd44"
+    },
+    {
+      "name": "RESULTADOS.json",
+      "size_bytes": null,
+      "sha256": null,
+      "note": "un archivo no puede contener su propio SHA-256; queda registrado en SHA256SUMS.txt"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size_bytes": null,
+      "sha256": null,
+      "note": "manifiesto de los tres archivos anteriores; su propio SHA-256 se informa en el mensaje de entrega"
+    }
+  ],
+  "verification": {
+    "loopback_http_status": 200,
+    "public_endpoint_http_status": 200,
+    "byte_identical_download_probe": {
+      "sha256_local": "903c386dd37dd8bf36348d6be5fbc6ecf7323fdd6a83b2880bf42db5001dd250",
+      "sha256_downloaded": "903c386dd37dd8bf36348d6be5fbc6ecf7323fdd6a83b2880bf42db5001dd250",
+      "equal": true,
+      "note": "sonda temporal borrada tras la comprobacion"
+    },
+    "manifest": "SHA256SUMS.txt, verificable con sha256sum -c"
+  },
+  "not_verified": [
+    "descarga desde Android/Termux: la ejecuta el destinatario con los comandos de METODOLOGIA.md",
+    "disponibilidad mas alla de los 1800 s de inactividad del workspace"
+  ],
+  "constraints_respected": {
+    "zip_or_tar_created": false,
+    "fase0_probes_executed": false,
+    "real_audio_used": false,
+    "official_repo_accessed": false,
+    "credentials_requested": false,
+    "other_executors_files_touched": false
+  }
+}
