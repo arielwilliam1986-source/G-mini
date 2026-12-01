@@ -1,0 +1,48 @@
+test_at01_06_b1_failure_building_r2_closes_anchor (__main__.TestB1Faults.test_at01_06_b1_failure_building_r2_closes_anchor)
+Fallo al CONSTRUIR r2 después de crear r1: el ancla debe cerrarse igualmente. ... ok
+test_at01_07_b1_failure_opening_r2_releases_real_r1 (__main__.TestB1Faults.test_at01_07_b1_failure_opening_r2_releases_real_r1)
+Fallo al ABRIR r2 con r1 ya abierto de verdad: r1 y el ancla deben cerrarse. ... ok
+test_at01_08_b1_unconfirmed_close_never_pass (__main__.TestB1Faults.test_at01_08_b1_unconfirmed_close_never_pass)
+Cierre de lector no confirmado con todo lo demás correcto: jamás PASS. ... ok
+test_at01_09_b1_anchor_close_oserror_never_pass (__main__.TestB1Faults.test_at01_09_b1_anchor_close_oserror_never_pass)
+Fallo real de cierre del ancla (OSError en os.close): jamás PASS. ... ok
+test_at01_10_b2_failure_building_q2_closes_anchor (__main__.TestB2Faults.test_at01_10_b2_failure_building_q2_closes_anchor) ... ok
+test_at01_11_b2_failure_opening_q2_releases_real_q1 (__main__.TestB2Faults.test_at01_11_b2_failure_opening_q2_releases_real_q1) ... ok
+test_at01_12_b2_open_rollback_releases_acquired_fd (__main__.TestB2Faults.test_at01_12_b2_open_rollback_releases_acquired_fd)
+Fallo de .open() tras construir el lector: el fd adquirido se libera. ... ok
+test_at01_13_b2_soundfile_close_failure_never_pass (__main__.TestB2Faults.test_at01_13_b2_soundfile_close_failure_never_pass)
+Fallo de cierre en B2 (SoundFile.close() levanta): el resultado jamás es PASS. ... ok
+test_at01_04_b1_baseline_reaches_pass_with_real_evaluator (__main__.TestBaselineControls.test_at01_04_b1_baseline_reaches_pass_with_real_evaluator) ... ok
+test_at01_05_b2_baseline_reaches_pass_with_real_evaluator (__main__.TestBaselineControls.test_at01_05_b2_baseline_reaches_pass_with_real_evaluator) ... ok
+test_at01_17_unexpected_ordinary_exception_in_b1_still_evaluates_b2 (__main__.TestBoundaryAndSignals.test_at01_17_unexpected_ordinary_exception_in_b1_still_evaluates_b2)
+Excepción ordinaria que escapa de B1: confinada en el límite y B2 se ejecuta. ... ok
+test_at01_18_keyboardinterrupt_propagates_and_cleanup_is_attempted (__main__.TestBoundaryAndSignals.test_at01_18_keyboardinterrupt_propagates_and_cleanup_is_attempted)
+KeyboardInterrupt dentro de un callback SF_VIRTUAL_IO: se propaga y limpia. ... ok
+test_at01_19_systemexit_inside_callback_is_absorbed_as_fail (__main__.TestBoundaryAndSignals.test_at01_19_systemexit_inside_callback_is_absorbed_as_fail)
+SystemExit dentro de un callback no se propaga: se registra y el evaluador da FAIL. ... ok
+test_at01_20_systemexit_outside_callbacks_propagates_after_cleanup (__main__.TestBoundaryAndSignals.test_at01_20_systemexit_outside_callbacks_propagates_after_cleanup)
+SystemExit fuera de los callbacks: se propaga y la limpieza ya se ejecutó. ... ok
+test_at01_26_b1_blocked_by_cffi_callback_type_with_real_soundfile (__main__.TestCffiDefect.test_at01_26_b1_blocked_by_cffi_callback_type_with_real_soundfile)
+Defecto reproducido: cffi 2.0.0 rechaza el tipo de callback literal del código. ... ok
+test_at01_14_verify_final_detects_real_post_seal_modification (__main__.TestFinalVerification.test_at01_14_verify_final_detects_real_post_seal_modification)
+Prueba unitaria REAL del ancla: mutar el archivo tras el sellado invalida verify_final. ... ok
+test_at01_15_b1_final_verification_failure_never_pass (__main__.TestFinalVerification.test_at01_15_b1_final_verification_failure_never_pass) ... ok
+test_at01_16_b2_final_verification_failure_never_pass (__main__.TestFinalVerification.test_at01_16_b2_final_verification_failure_never_pass) ... ok
+test_at01_01_sha256_matches_required_source (__main__.TestFrozenSource.test_at01_01_sha256_matches_required_source) ... ok
+test_at01_02_real_evaluators_present (__main__.TestFrozenSource.test_at01_02_real_evaluators_present) ... ok
+test_at01_03_importing_does_not_execute_the_probe (__main__.TestFrozenSource.test_at01_03_importing_does_not_execute_the_probe) ... ok
+test_at01_21_reference_copies_are_independent (__main__.TestIndependence.test_at01_21_reference_copies_are_independent)
+Copias de referencia y estados mutables de B1 y B2 no se comparten. ... ok
+test_at01_22_anchors_and_fds_are_not_shared_between_alternatives (__main__.TestIndependence.test_at01_22_anchors_and_fds_are_not_shared_between_alternatives) ... ok
+test_at01_23_b1_failure_does_not_alter_b2_outcome (__main__.TestIndependence.test_at01_23_b1_failure_does_not_alter_b2_outcome) ... ok
+test_at01_24_safe_close_handle_states (__main__.TestSafeHelpers.test_at01_24_safe_close_handle_states) ... ok
+test_at01_25_safe_verify_final_anchor_never_reports_ok_on_failure (__main__.TestSafeHelpers.test_at01_25_safe_verify_final_anchor_never_reports_ok_on_failure) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.426s
+
+OK
+Fuente congelada: /storage/emulated/0/Download/GitHub Store/lab_sgm/Proyecto SDV-SDI_SGM Diciembre/AT-01_PC02_H2_Fault_Injection/AT-01_Hyper/frozen/sonda_pc02_soundfile_io.py
+sha256: 428f43e669471504a7e53d2ca57869c300f23659e113fc3f5f49479c7105081f
+commit: cc120f96d25663864a938cf848d0596d1ab797c5
+python: 3.14.6 | numpy: 2.5.4 | soundfile: 0.14.0
