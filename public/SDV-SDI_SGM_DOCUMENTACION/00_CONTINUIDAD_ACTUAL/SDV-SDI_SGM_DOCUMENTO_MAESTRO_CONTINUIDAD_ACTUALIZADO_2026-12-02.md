@@ -2,8 +2,8 @@
 
 ## Respaldo para migración a un nuevo proyecto de ChatGPT
 
-**Fecha de actualización:** 28 de noviembre de 2026  
-**Documento base:** corte original del 24 de noviembre de 2026; se conserva íntegro como historial y se complementa con las secciones 17–21.  
+**Fecha de actualización:** 2 de diciembre de 2026  
+**Documento base:** versión del 28 de noviembre de 2026 (`SDV-SDI_SGM_DOCUMENTO_MAESTRO_CONTINUIDAD_ACTUALIZADO_2026-11-28.md`), a su vez basada en el corte original del 24 de noviembre de 2026; ambas se conservan íntegras como historial (secciones 0–21) y se complementan con las secciones 22–27.  
 **Proyecto:** `SDV-SDI_SGM`\
 **Repositorio oficial:**
 https://github.com/arielwilliam1986-source/SDV-SDI_SGM\
@@ -14,6 +14,19 @@ https://github.com/arielwilliam1986-source/SDV-SDI_SGM\
 integración en producción NO autorizada.
 
 
+
+> **AVISO DE PRECEDENCIA — ACTUALIZACIÓN 02-12-2026**
+>
+> Este documento conserva íntegro el contenido de la versión del 28-11-2026 (secciones 0–21) como registro
+> histórico. Se actualizaron los metadatos de cabecera y se incorporó este aviso de precedencia
+> correspondiente al 02-12-2026. Para el estado
+> operativo vigente prevalecen las secciones **22–27** añadidas en esta actualización. Todo lo anterior
+> (incluidas las referencias a PR, ramas, commits, próximos pasos y estados de colaboradores) debe
+> contrastarse con las secciones nuevas y con GitHub antes de utilizarse como estado actual.
+>
+> **Horizonte del proyecto (sin cambios):** obtener los stems **SDV** y **SDI** desde el Mix original,
+> preservando el dominio fuente, la identidad tímbrica, la dinámica y la información estéreo. Los stems
+> externos son referencias y guías analíticas, no la salida final. **Ningún motor ha sido declarado ganador.**
 
 > **AVISO DE PRECEDENCIA — ACTUALIZACIÓN 28-11-2026**
 >
@@ -1388,3 +1401,165 @@ El ZIP contiene 13 archivos:
 ---
 
 **FIN DE LA ACTUALIZACIÓN 28-11-2026**
+
+------------------------------------------------------------------------
+
+# 22. AVANCE GLOBAL DEL PROYECTO — ACTUALIZACIÓN 02-12-2026
+
+Esta sección prevalece sobre los estados históricos incompatibles de las secciones anteriores (0–21), que se conservan íntegras como registro. Describe el estado real del proyecto a 2 de diciembre de 2026 y separa lo verificado por Arena en GitHub (sólo lectura, misma fecha), lo informado en la misión documental y lo que sigue pendiente.
+
+## 22.1 Objetivo y restricciones vigentes
+
+-   **Objetivo final (sin cambios):** obtener **SDV** (Source Domain Vocals) y **SDI** (Source Domain Instrumental) a partir del **Mix original**, preservando el dominio fuente, la identidad tímbrica, la dinámica y la información estéreo (§18).
+-   Los **stems externos** (por ejemplo MVSEP, o los resultados de Reverb Removal de la biblioteca de referencia, §26) son **referencias y guías analíticas**; **no deben confundirse con la salida final**. La salida se reconstruye en el dominio del Mix original.
+-   **No se declara ningún motor ganador.** Hardened, EVO, MQR y v3 son líneas de investigación (§18.1). Las auditorías de seguridad e infraestructura (6G.1, D18, R6-R4, C6, C7-PREP) son habilitadores del objetivo, no adjudican calidad de separación.
+-   **Restricciones que no cambian** (§3, §16.5, §19.7): sin audio real ni cambios DSP sin autorización expresa; sin integración en producción; sin merge de PR #4; `main` protegida y sin cambios; precedencia `FAIL > UNKNOWN > PASS`; ninguna UNKNOWN se eleva a PASS por conveniencia.
+-   La actividad reciente (R6.x, C6, C7-PREP, R7, R7.1) se ha desarrollado en la **rama de sesión de Arena** `arena/d1cde440-sdv-sdi-sgm` y en el paquete `AT01_R6_ANDROID_C7_PREP_R6/`. No se ha integrado nada en `main`.
+
+## 22.2 Estado resumido (fuente indicada por fila)
+
+| Área | Estado al 02-12-2026 | Fuente |
+|---|---|---|
+| Objetivo SDV/SDI | Vigente; comparación de motores pendiente; sin ganador | §18; vigente |
+| `main` de SDV-SDI_SGM | `b64f15ae8b28e46eef3c024dc62c85fe27c69494`, sin cambios; PR #1, #2 y #4 abiertos; PR #3 fusionado en `arena/9a32cda8-sdv-sdi-sgm`, no en `main` (§17.1) | Observado por Arena (ls-remote / API) 02-12-2026 |
+| R6 (banco de 342 casos) | Reproducción independiente trazabilizada en R6.1, R6.2, R6.2a y R6.2b | Commits verificados por Arena (§23.3) |
+| C6 (PC-02, Termux) | Ejecutado por el usuario con autorización; PASS limitado al almacenamiento privado de Termux; `android_compartido=NOT_EXECUTED`; PC-02 global no validado | Informado (misión documental 02-12-2026) |
+| C7 (almacenamiento compartido) | `NOT_EXECUTED`; preparación documental R7/R7.1 publicada; **B0–B6 NO aprobados para ejecución** | Informado (dictamen de Cris, §24); commits verificados |
+| R7 | `18a1d620410379b59b975938d9769a0bacae18b3`; 28/28 PASS sintéticos informado por Arena (Linux x86_64, CPython 3.11.2) | Informado; commit verificado por Arena |
+| R7.1 | `31642db5585587e388b05464d7138218de1ae92c`; 12/12 PASS sintéticos informado por Arena (Linux x86_64, CPython 3.11.2) | Informado; commit verificado por Arena |
+| R7.2 | Propuesta correctiva; **no autorizada, no ejecutada, no aprobada** | Informado (misión documental 02-12-2026) |
+| Repositorio principal | 155237 KB (≈ 151,6 MiB); 90 blobs en `main` sin archivos de audio en las extensiones revisadas; 18 ramas | Informado; tamaño y número de ramas observados por Arena 02-12-2026 |
+| Biblioteca de audio de referencia | Independiente del repositorio de motores; dos referencias documentadas (§26) | Informado; existencia y estructura observadas por Arena (sólo lectura) |
+| CodeRabbit | PR #1 de laboratorio abierto; revisión exploratoria; sin correcciones autorizadas (§27) | Informado; estado del PR observado por Arena |
+| Series S / Hallazgo F / D18-R2 | Sin cambios respecto a §17.8, §17.6 y §9.8: NOT_EXECUTED / cierre dinámico pendiente / UNKNOWN | Histórico conservado |
+| Audio real / producción / merge PR #4 | No autorizados | Vigente |
+
+## 22.3 Mensaje de arranque sugerido para un nuevo proyecto
+
+> Cris, este es el documento maestro de continuidad del proyecto SDV-SDI_SGM actualizado a 02-12-2026. Léelo completo. Prevalecen las secciones 22–27; las secciones 0–21 son historial conservado. Estado: `main` intacta; C6 fue ejecutado por el usuario en Termux con autorización y su PASS está limitado al almacenamiento privado de Termux; C7 sigue `NOT_EXECUTED` y el protocolo C7 (B0–B6) NO está aprobado para ejecución según tu auditoría de R7.1 (bloqueos en B0.0, B6 y B5; inconsistencias de matriz y de `--plan`); R7.2 es sólo una propuesta. No hay motor ganador. Antes de ordenar nada, confirma que has comprendido el documento, resume el estado y, si procede, redacta la siguiente autorización delimitando repositorio, rama, padre directo, archivos, alcance, prohibiciones y condición de parada.
+
+------------------------------------------------------------------------
+
+# 23. EVOLUCIÓN R6, C6, C7, R7 Y R7.1
+
+## 23.1 C6 — PC-02 en almacenamiento privado de Termux (ejecutado por el usuario)
+
+Datos registrados según la información aportada en la misión documental del 02-12-2026. Arena no los ha verificado en esta sesión y los conserva tal cual:
+
+-   C6 fue **ejecutado por el usuario en Termux con autorización**.
+-   Veredicto: **PASS limitado al almacenamiento privado de Termux**.
+-   `B1 PreadVirtualIO`: WAV **PASS**, FLAC **PASS**.
+-   `B2 ReopenVerifiedFD`: WAV **PASS**, FLAC **PASS**.
+-   Diferencias máximas de PCM: **0.0**.
+-   **Sin errores de teardown.**
+-   `H3 private anchor`: **PASS**.
+-   `android_compartido=NOT_EXECUTED`.
+-   **PC-02 global: no validado.**
+-   **C7: `NOT_EXECUTED`.**
+
+Deducción documental: el PASS de C6 cubre únicamente el comportamiento observado en el almacenamiento privado de Termux para las comprobaciones ejecutadas. No se extiende al almacenamiento compartido (`/storage/emulated/0`), no valida PC-02 de forma global y **no constituye autorización para ejecutar C7**.
+
+## 23.2 C7 — preparación documental (R6.1 → R7.1)
+
+Trabajo documental y de pruebas sintéticas realizado por Arena, autorizado misión a misión, en el repositorio `arielwilliam1986-source/SDV-SDI_SGM`, rama de sesión `arena/d1cde440-sdv-sdi-sgm`, paquete `AT01_R6_ANDROID_C7_PREP_R6/`. **Nada de C7 se ha ejecutado en Android/Termux; C7 permanece `NOT_EXECUTED`.**
+
+-   **R7 (AT-01-R6-C7-PREP-R7), commit `18a1d620410379b59b975938d9769a0bacae18b3`.** Corrige los dos bloqueos de la auditoría estática del protocolo C7: **C1**, exportación explícita de `CAND` y `PY` en B0 para que B7 las reciba a través del entorno; **C2**, validación de la ruta compartida antes de crear nada, sin seguir enlaces simbólicos en la raíz ni en los antecesores (B5), con operaciones relativas a descriptores. Incluye **C3**, corrección documental del intervalo de códigos `A-C7-08`…`A-C7-32` en la matriz. Pruebas sintéticas: **28/28 PASS informado por Arena**, en Linux x86_64 y CPython 3.11.2, sobre directorios temporales aislados y shell limpia, sin ejecutar B7 ni la sonda.
+-   **R7.1 (AT-01-R6-C7-PREP-R7.1), commit `31642db5585587e388b05464d7138218de1ae92c`.** Corrige el defecto residual señalado por la auditoría independiente de R7: la comprobación de la capacidad `scandir_fd` en B5 sólo confirmaba la existencia de `os.scandir`, no que admitiera un descriptor de directorio. Ahora se comprueba contra `os.supports_fd` antes de crear nada y los fallos `TypeError`/`NotImplementedError` en el uso real abortan con `A-C7-24`. Pruebas sintéticas: **12/12 PASS informado por Arena**, en Linux x86_64 y CPython 3.11.2.
+-   **Regla de lectura:** la auditoría estática independiente de Cris **no equivale a ejecución del harness ni a validación Android**; los PASS sintéticos informados por Arena **no constituyen validación en dispositivo ni aceptación final** (§0, reglas 1, 4 y 5). El dictamen de la auditoría de R7.1 se registra en §24.
+
+## 23.3 Trazabilidad de commits
+
+Cadena verificada por Arena en GitHub (API de commits, sólo lectura) el 02-12-2026; padre directo de cada misión entre paréntesis:
+
+| Misión | Commit | Padre directo |
+|---|---|---|
+| AT-01-R6-C7-PREP-R6 | `f5fb1a5f82faa56c0a633d872ee2ec09885d7819` | `5410b6ab360d6954c03d2f7e9d8923f3d9d0ebf1` |
+| AT-01-R6.1 | `d8f9e89b3b40501e6ba672fd3b4dceb282fdaabb` | `f5fb1a5f…` |
+| AT-01-R6.2 | `8ad2427965ce57d4e7211e3c1d802eb5e58957ec` | `d8f9e89b…` |
+| AT-01-R6.2a | `8d89570beb3ae48821d818f8150d3db5045251e3` | `8ad24279…` |
+| AT-01-R6.2b | `bf14d894a4cff2cecb611d9a85b8ffa44d1f7e49` | `8d89570b…` |
+| **AT-01-R6-C7-PREP-R7** | **`18a1d620410379b59b975938d9769a0bacae18b3`** | `bf14d894…` |
+| **AT-01-R6-C7-PREP-R7.1** | **`31642db5585587e388b05464d7138218de1ae92c`** | `18a1d620…` |
+
+Enlace permanente a un commit: `https://github.com/arielwilliam1986-source/SDV-SDI_SGM/commit/<sha>`. Paquete en el estado R7.1: `https://github.com/arielwilliam1986-source/SDV-SDI_SGM/tree/31642db5585587e388b05464d7138218de1ae92c/AT01_R6_ANDROID_C7_PREP_R6`.
+
+------------------------------------------------------------------------
+
+# 24. AUDITORÍA R7.1 — B0 A B6
+
+Fuente: dictamen de la auditoría estática independiente de Cris, aportado en la misión documental del 02-12-2026. Arena lo transcribe sin reinterpretarlo y no ha ejecutado el protocolo.
+
+## 24.1 Dictamen
+
+**NO APROBADO PARA EJECUCIÓN B0–B6.**
+
+## 24.2 Bloqueos identificados
+
+1.  **B0.0:** serialización de `CAND` insegura / no escapada al generar el fichero de rutas, y ausencia de rechazo de *symlink* antes de ejecutar `source` sobre él.
+2.  **B6:** enumeración del destino mediante ruta normal, susceptible a *symlink*; además, si falta `ruta=`, la comprobación puede omitirse.
+3.  **B5:** las consultas de `os.supports_dir_fd` y `os.supports_follow_symlinks` no están protegidas ante la ausencia de esos conjuntos o ante la imposibilidad de consultarlos.
+
+## 24.3 Inconsistencias adicionales
+
+-   La matriz no refleja las precondiciones R7/R7.1 y conserva el valor 97.
+-   Discrepancia entre el comportamiento documentado y el real de `--plan`.
+
+## 24.4 Propuesta correctiva R7.2
+
+La propuesta correctiva **R7.2 es solamente una propuesta**. No está autorizada, no se ha ejecutado y no está aprobada. No debe registrarse ni tratarse de otro modo, y no debe iniciarse trabajo alguno sobre ella sin una autorización expresa que delimite repositorio, rama, padre directo, archivos, alcance, prohibiciones y condición de parada.
+
+------------------------------------------------------------------------
+
+# 25. AUDITORÍA DEL REPOSITORIO PRINCIPAL
+
+Repositorio: `arielwilliam1986-source/SDV-SDI_SGM`. Datos del inventario aportado en la misión documental (02-12-2026), indicando lo que Arena pudo observar de nuevo, en modo de sólo lectura, en la misma fecha:
+
+-   **Tamaño informado por GitHub API:** 155237 KB, aproximadamente **151,6 MiB**. Observado por Arena el 02-12-2026: `size = 155237` KB (coincidente).
+-   **Inventario de `main`:** 90 *blobs* y **ningún archivo de audio** en las extensiones revisadas. No rehecho por Arena en esta sesión.
+-   **Archivo de mayor tamaño identificado:** `alineacion_curvas_reducidas.json`, aproximadamente **8,94 MiB**. No rehecho por Arena en esta sesión.
+-   **18 ramas** y los PR correspondientes en el inventario realizado. Observado por Arena el 02-12-2026: 18 ramas remotas; PR #1, #2 y #4 abiertos; PR #3 cerrado/fusionado.
+-   Se localizaron **fixtures de audio en ramas técnicas**, que **no deben confundirse con los audios originales de referencia del usuario**. Éstos se describen en §26 y se encuentran en una biblioteca independiente.
+-   Los **archivos de evidencia S5** y otros **JSON voluminosos** contribuyen al tamaño del repositorio.
+
+**Pendiente:** el análisis completo del historial de objetos Git para determinar si los audios originales de 30 segundos estuvieron alguna vez versionados. Hasta realizarlo, la cuestión es **UNKNOWN**.
+
+**Prohibición vigente:** no eliminar ramas, archivos, fixtures ni evidencias. Cualquier reducción de tamaño o limpieza requeriría análisis previo y autorización expresa; no forma parte de esta actualización.
+
+------------------------------------------------------------------------
+
+# 26. BIBLIOTECA INDEPENDIENTE DE AUDIO DE REFERENCIA
+
+Repositorio: `arielwilliam1986-source/SDV-SDI_SGM_AUDIO_REFERENCE`. Ubicación: `ChatGpt_pruebas`.
+
+-   La biblioteca es **independiente del repositorio de motores** (`SDV-SDI_SGM`).
+-   Se documentaron **dos referencias** (observado por Arena el 02-12-2026, sólo lectura, por los nombres de los directorios):
+    -   **Theatre Of Tragedy — Highlights** (`Theatre Of Tragedy - Highlights_30s_extracted`).
+    -   **Tristania — Lethean River** (`Tristania - Lethean River_30s_extracted`).
+-   Contenido documentado de **cada referencia**: un **audio original de 30 segundos**, los resultados de **Reverb Removal anvuew v2 mt3** y de **Reverb Removal sucial mt4**, y **cuatro archivos SDV parciales**. Observado por Arena: en cada referencia hay un fichero `.wav` y los subdirectorios `01_Reverb_Removal_anvuew_v2_mt3`, `02_Reverb_Removal_sucial_mt4` y `03_SDV_Parciales`. Arena no abrió ni procesó ningún audio.
+-   **No afirmar que Cris ha escuchado o procesado estos audios.** Nada de lo aquí registrado implica escucha, procesamiento ni adjudicación de calidad por parte de Cris.
+-   Arena no modificó este repositorio.
+
+**Orientación futura (no es autorización):** las pruebas comparativas de motores deberían utilizar **las mismas referencias**, con **parámetros documentados**, **identificación SHA-256** de cada entrada y salida, **análisis estéreo** completo y **escucha crítica** del usuario, en coherencia con §18.3. Cualquier prueba con estos audios requiere autorización expresa.
+
+------------------------------------------------------------------------
+
+# 27. ESTADO DE CODERABBIT
+
+Repositorio de laboratorio: `arielwilliam1986-source/SDV-SDI_SGM_CODERABBIT_LAB`.
+
+-   **PR #1:** prueba de configuración con archivo sintético. Estado observado por Arena el 02-12-2026 (sólo lectura): **abierto, no fusionado**; 1 commit y 1 archivo cambiado. La rama `main` del laboratorio contiene `.coderabbit.yaml` (1110 bytes) y `README.md`.
+-   **Configuración `.coderabbit.yaml` inspeccionada.** Se informó una **revisión completa sin comentarios accionables** y con un **riesgo de merge mínimo**. Es un resumen informado por la herramienta: no es adjudicación de Cris ni autorización de merge.
+-   **Análisis estático de `MOTOR_SEP_SDV-SDI_v3.py`** (motor D de §18.1), con **ocho hallazgos** clasificados por Cris:
+    -   **Confirmados:** 1, 2, 3, 5, 6 y 8.
+    -   **Plausible:** 4.
+    -   **Parcialmente confirmado:** 7.
+-   La revisión fue **exploratoria**. **No se autorizó implementar correcciones derivadas de esos hallazgos**; quedan registrados como pendientes de decisión de Cris.
+-   **No confundir CodeRabbit Review con Coding Agent** ni asumir autorización para **reparaciones automáticas**: ninguna corrección automática propuesta por la herramienta ha sido autorizada, aplicada o revisada.
+
+Observación adicional de Arena (02-12-2026, sólo lectura; no consta en el inventario aportado): existe también un **PR #2** abierto en el laboratorio, creado desde la rama del bot `coderabbit/use-preferred-name/…` sobre la rama de PR #1 («Document the CodeRabbit configuration probe»). No se ha revisado ni fusionado; se registra únicamente para que no pase desapercibido.
+
+---
+
+**FIN DE LA ACTUALIZACIÓN 02-12-2026**
+
+Este archivo es un respaldo del estado conocido al 02-12-2026. Los commits, ramas, PR y resultados deben volver a verificarse en GitHub antes de ejecutar nuevas acciones. Este documento no autoriza la ejecución de C7, audio real, cambios DSP, merge ni producción.
