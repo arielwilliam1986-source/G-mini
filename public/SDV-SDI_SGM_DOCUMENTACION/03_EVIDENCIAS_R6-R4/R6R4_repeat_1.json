@@ -1,0 +1,498 @@
+{
+  "harness": "arnes_feasibility_d18_r2_numpy_6g1.py",
+  "scope": "FEASIBILITY-D18-R2 + R1 + R2 + R3 + R4 + R5 + R6 + R6-R1 + R6-R3 + R6-R4 (corrección metodológica del arnés: R1..R6-R1, corrección de enumeración os.scandir(dirfd) en línea con prioridad Android/Termux R6-R3 y corrección metodológica de R2-C9 por identidad fstat R6-R4)",
+  "r1_correction": {
+    "R1-A": "count_maps/parse_maps no descartan líneas no interpretables; distinguen COMPLETA/INCOMPLETA/ILEGIBLE; no interpretable/error/ilegible -> UNKNOWN; cero mappings solo tras lectura COMPLETA; FAIL solo si lectura COMPLETA contradice lo esperado.",
+    "R1-B": "fds_with_identity no ignora errores de stat; descriptor desaparecido/inaccesible/error procfs -> inventario INCOMPLETO -> UNKNOWN; nunca PASS desde inventario incompleto.",
+    "R1-C": "propagación de UNKNOWN a escenarios A/B/C dependientes de lectura/inventario incompleto."
+  },
+  "r2_correction": {
+    "R2-A": "fds_with_identity captura ADEMÁS los errores de os.listdir(fd_dir); imposibilidad de abrir/enumerar -> inventario INCOMPLETO con error+contexto; NO propaga la excepción (evita FAIL artificial del controlador); inventario incompleto -> UNKNOWN, nunca PASS ni cero descriptores. Enumeración por descriptor de directorio mantenido abierto, demostrado por pruebas (R2-C9) y NO asumido como solución del artefacto fd 3.",
+    "R2-B": "clasificación expresa: DESCRIPTOR_DESAPARECIDO / DESCRIPTOR_INACCESIBLE / ERROR_PROCFS / UNKNOWN_CAUSE; errno, tipo de excepción, nombre y contexto conservados; causa no determinable -> UNKNOWN_CAUSE. (R3-D: ENOENT+fdinfo ausente NO se atribuye automáticamente a procfs -> UNKNOWN_CAUSE.)",
+    "R2-C": "pruebas controladas R2-C1..R2-C10: inventario completo, desaparición, inaccesibilidad, error de enumeración, error de procfs en inspección, propagación de UNKNOWN, ausencia de FAIL artificial, origen del fd 3, demostración del dirfd mantenido y propagación sobre escenarios reales A/B/C.",
+    "R2-D": "reejecución del conjunto D18-R2; precedencia FAIL>UNKNOWN>PASS; C5 conservado como FAIL histórico."
+  },
+  "r3_correction": {
+    "R3-A": "R2-C7 verifica dos propiedades independientes: P1 el error de enumeración no escapa de fds_with_identity(); P2 el controlador recibe complete=False y asigna UNKNOWN (nunca PASS ni FAIL artificial). PASS solo si ambas se verifican.",
+    "R3-B": "R2-C2/R2-C3: el veredicto depende de la clasificación verificada (correcta + complete=False -> UNKNOWN; incorrecta -> FAIL); no UNKNOWN automático por incompletitud.",
+    "R3-C": "R2-C5 exige evidencia REAL de un error de inspección clasificado ERROR_PROCFS con errno y contexto compatibles; sin evidencia suficiente -> UNKNOWN, no PASS.",
+    "R3-D": "clasificación conservadora de ENOENT: ausencia de fdinfo NO demuestra artefacto de procfs; procfs + fdinfo ausente -> UNKNOWN_CAUSE; fdinfo presente -> DESCRIPTOR_DESAPARECIDO; FS regular -> DESCRIPTOR_DESAPARECIDO. ERROR_PROCFS solo con evidencia suficiente. Se documenta qué puede y qué no puede distinguir el mecanismo.",
+    "R3-E": "R2-C10 verifica inventario incompleto -> UNKNOWN sobre los escenarios REALES A/B/C (test_a1/b1/b5/c_b) con inventario controlado completo/incompleto y contraste, no una función simplificada aislada.",
+    "R3-F": "reejecución del conjunto completo con resultados reales; precedencia FAIL>UNKNOWN>PASS; C5 histórico; sin _mmap.close() forzado; sin garantías universales de gc.collect(); hechos/hipótesis/UNKNOWN separados."
+  },
+  "r4_correction": {
+    "R4-A": "si os.open() abre el directorio pero os.listdir(dirfd) falla, el descriptor se cierra antes de propagar; no queda descriptor abierto fuera de la propiedad del llamante; la responsabilidad de cierre tras return exitoso es inequívoca; los fallos de cierre se registran y el inventario no se declara acreditado. Prueba: R2-C11.",
+    "R4-B": "con enum_mode == 'dirfd', cada entrada se inspecciona RELATIVO al descriptor (os.stat(name, dir_fd=dirfd)); no se resuelve de nuevo la ruta nominal; el descriptor se mantiene abierto durante la enumeración e inspección y se cierra al finalizar (éxito y error). El modo 'path' es recorrido NO anclado, sin garantías del modo dirfd. Prueba: R2-C12.",
+    "R4-C": "regresión de R3-A..E y del conjunto D18-R2 completo; precedencia FAIL>UNKNOWN>PASS; C5 histórico; clasificación conservadora ENOENT+fdinfo ausente -> UNKNOWN_CAUSE; distinción evidencia real/hipótesis/UNKNOWN; sin garantías universales de gc.collect()."
+  },
+  "r5_correction": {
+    "R5-A": "el finally de fds_with_identity() NO descarta silenciosamente errores de os.close(dirfd): si el cierre final falla, registra fase ('cierre'), descriptor, tipo de excepción, errno y contexto; el inventario queda complete=False; ningún escenario dependiente lo convierte en PASS (propagación UNKNOWN, salvo FAIL independiente probado); no se afirma que el descriptor quedó cerrado; no se realizar reintentos ciegos de close().",
+    "R5-B": "prueba controlada R2-C13: fuerza un error de cierre en el finally tras enumeración e inspección correctas; verifica 6 propiedades independientes (modo dirfd, cierre intentado, error registrado con contexto, inventario incompleto, controlador -> UNKNOWN, no PASS ni cierre efectivo afirmado) y diferencia del fallo de listdir(dirfd) de R2-C11.",
+    "R5-C": "regresión: reejecución de R2-C11, R2-C12, R3-A..E y del conjunto D18-R2 completo; precedencia FAIL>UNKNOWN>PASS; C5 histórico; ENOENT+fdinfo ausente -> UNKNOWN_CAUSE; modo dirfd anclado / modo path no anclado; sin garantías universales de gc.collect()."
+  },
+  "r6_correction": {
+    "R6-A": "eliminación del cálculo manual `v_contr = 'UNKNOWN' if not inv.complete else 'PASS'` en R2-C13; extracción de `run_controller()` / `aggregate_verdicts()` desde `main()` para ejecutar el controlador real del arnés.",
+    "R6-B": "inyección real de fallo de `os.close(dirfd)` dentro de `fds_with_identity()` en `fd_dir` sintético (con contraste limpio completo) y durante la ejecución real de los 7 escenarios A, B y C (`test_a1`, `test_b1`, `test_b2`, `test_b5`, `test_c_a`, `test_c_b`, `test_c_c`) vía `run_controller()`, verificando identidad `id(inv)` preservada sin sustitución, complete=False, error phase='cierre' registrado y veredicto UNKNOWN en todos ellos.",
+    "R6-C": "contraste real A/B/C sin fallo de `os.close(dirfd)` y criterio conservador: en `/proc/self/fd` del sandbox la entrada fantasma R2-C8 ya produce complete=False antes del finally y el contraste real A/B/C devuelve UNKNOWN, impidiendo aislar causalmente el cierre con contraste PASS sin alterar su semántica -> R2-C13 = UNKNOWN (precedencia FAIL>UNKNOWN>PASS; C5 histórico FAIL intacto)."
+  },
+  "r6_r1_correction": {
+    "R6-R1-A": "adjudicación local estricta de R2-C13 extraída a `adjudicate_r2c13_verdict(...)` usando `con_counts`, `con_global`, `con_produced` y `contrast_all_complete`: FAIL > UNKNOWN > PASS (un FAIL del controlador del contraste real nunca queda degradado a UNKNOWN aunque coexista con incompletitud o UNKNOWN).",
+    "R6-R1-B": "subprueba reproducible `R2-C14` que valida `run_controller()` + `adjudicate_r2c13_verdict()` sobre la matriz completa (FAIL|PASS, PASS|FAIL, PASS|FAIL+incompleto+UNKNOWN, PASS|FAIL excepción, PASS|UNKNOWN completo/incompleto, PASS|PASS incompleto, PASS|PASS completo)."
+  },
+  "r6_r3_correction": {
+    "R6-R3-A": "reemplazo de `os.listdir()` por enumeración e inspección en línea mediante `with os.scandir(...)` dentro de `fds_with_identity()` (sin `list(it)`, sin filtrado de fds y sin ignorar `ENOENT`), evitando el cierre prematuro del descriptor de enumeración antes de `os.stat()`.",
+    "R6-R3-B": "prioridad Android/Termux: solo API estándar Python (`os.scandir(dirfd)` / Bionic `fdopendir`), sin `ctypes`/syscalls ni ABI ARM64/x86_64; comprobación de `os.supports_fd`/`os.supports_dir_fd` y fallback a modo `path`; preservación de R4-A/R4-B/R5-A/R6/R6-R1; validación real en Termux pendiente en dispositivo objetivo.",
+    "R6-R3-C": "regresión completa R2-C1..R2-C14 con Caso A (R2-C8 sin falso UNKNOWN por descriptor transitorio) y Caso B (R2-C2 detección conservadora de desaparición concurrente real en FS regular y en `/proc/self/fd`)."
+  },
+  "r6_r4_correction": {
+    "R6-R4-A": "sustitución de la expectativa no portable de R2-C9 (os.listdir(dirfd) tras rmtree, que en Android/Termux produjo FileNotFoundError con el descriptor abierto).",
+    "R6-R4-B": "nueva R2-C9 por identidad fstat: apertura O_DIRECTORY, fstat inicial (st_dev/st_ino), rmtree, verificación de desaparición de la ruta, fstat posterior con la misma identidad y cierre explícito en finally; sin os.listdir/os.scandir tras la eliminación; enumeración anclada cubierta por R2-C8/R2-C12; PASS solo con las cinco condiciones; UNKNOWN conservador si apertura/identidad inicial no acreditables; FAIL probado si identidad difiere, ruta persiste, fstat posterior o cierre fallan."
+  },
+  "conserva_c5": "C5 (SIGSEGV al cerrar _mmap con array vivo) es hallazgo histórico de FEASIBILITY-D18-R1; NO se re-ejecuta ni se oculta aqui.",
+  "environment": {
+    "python": "3.14.6",
+    "numpy": "2.5.4",
+    "kernel": "Linux 6.1.138-android14-11-g44bda9e8f6e9-ab13792638 aarch64",
+    "platform": "Android-16-aarch64-64bit-ELF",
+    "euid": 10070,
+    "cwd": "/data/data/com.termux/files/home/SDV-SDI_SGM",
+    "workdir": "/data/data/com.termux/files/usr/tmp/feas_d18_r2_6ib_p266"
+  },
+  "tests": [
+    {
+      "id": "R2-A1",
+      "section": "A",
+      "title": "Raíz sin vistas: liberación por referencias",
+      "preconditions": "np.memmap por ruta; sin vistas derivadas.",
+      "procedure": "Soltar la única referencia (del arr) y gc.collect(); verificar desaparición en maps y cierre del fd del mmap (sin _mmap.close).",
+      "observed": "vivo: maps=1 fds=[5] mmap=mmap (status=complete); tras del+gc: maps=0 fds=[] (status=complete)",
+      "evidence": "liberar la referencia raíz + gc finaliza el mmap (su finalizador cierra el fd duplicado y desmapea); sin SIGSEGV",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-A2",
+      "section": "A",
+      "title": "Raíz con slices: retención y liberación",
+      "preconditions": "np.memmap + slice arr[0:16].",
+      "procedure": "Liberar la raíz (slice retenido) -> maps debe persistir; luego liberar el slice -> maps desaparece.",
+      "observed": "vivo=1; tras del raíz (slice vivo)=1; tras del slice=0",
+      "evidence": "un slice comparte el mmap vía __array_finalize__/base: el mapeo NO desaparece hasta soltar TODAS las vistas",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-A3",
+      "section": "A",
+      "title": "Vistas derivadas y referencias encadenadas",
+      "preconditions": "arr -> v1=arr[0:32] -> v2=v1[4:8].",
+      "procedure": "Liberar progresivamente raíz, luego v1, luego v2; el mapeo debe desaparecer solo al soltar la última vista encadenada.",
+      "observed": "vivo=1; del raíz=1; del v1=1; del v2=0",
+      "evidence": "la cadena de vistas retiene el mmap hasta la última referencia viva (comportamiento observado CPython 3.11.2/NumPy 1.26.4)",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-A4",
+      "section": "A",
+      "title": "Referencias almacenadas en contenedores",
+      "preconditions": "array y una vista guardados en una lista.",
+      "procedure": "Liberar la variable suelta (contenedor retenido) -> maps persiste; vaciar el contenedor + gc -> desaparece.",
+      "observed": "vivo=1; del var (contedor vivo)=1; del contenedor=0",
+      "evidence": "los contenedores retienen el mmap mientras referencien el array/vistas; liberar el contenedor libera el mapeo",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-A5",
+      "section": "A",
+      "title": "Referencia exportada que sobrevive al ámbito",
+      "preconditions": "array cuya referencia se exporta a una lista de módulo.",
+      "procedure": "Liberar la variable local (ref exportada viva) -> maps persiste; liberar la referencia exportada + gc -> desaparece.",
+      "observed": "vivo=1; del local (exportada viva)=1; del exportada=0",
+      "evidence": "una referencia exportada fuera del ámbito original retiene el mmap; la liberación segura exige soltarla también",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-A6",
+      "section": "A",
+      "title": "Liberación progresiva y recolección",
+      "preconditions": "raíz + vista + contenedor que referencia la raíz.",
+      "procedure": "Liberar referencias una a una con gc intermedio; registrar el recuento de maps en cada paso; debe llegar a 0 solo al soltar la última.",
+      "observed": "secuencia=[('complete', 1), ('complete', 1), ('complete', 1), ('complete', 0)]",
+      "evidence": "el mapeo desaparece exactamente cuando la última referencia viva se libera y se recolecta",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-B1",
+      "section": "B",
+      "title": "Secuencia segura: raíz, sin vistas",
+      "preconditions": "np.memmap por ruta; sin vistas.",
+      "procedure": "Secuencia segura SIN _mmap.close(): (1) soltar referencias propias, (2) ninguna vista, (3) gc.collect, (4) verificar desaparición de TODAS las entradas por (dev,ino), (5) verificar fds residuales y propiedad.",
+      "observed": "vivo: maps=1 fds=[5] (status=complete); tras liberar+gc: maps=0 fds=[] (status=complete)",
+      "evidence": "la secuencia segura libera el mapeo vía finalizador de gc; el fd duplicado del mmap se cierra; sin SIGSEGV",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-B2",
+      "section": "B",
+      "title": "Secuencia segura con vistas/slices",
+      "preconditions": "np.memmap + slice.",
+      "procedure": "Secuencia segura: soltar vistas y raíz, gc.collect, verificar desaparición.",
+      "observed": "vivo=1; tras liberar vistas+raíz+gc: maps=0 fds=[]",
+      "evidence": "soltar vistas Y raíz permite al finalizador cerrar el mmap; quedarse una vista impide la liberación",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-B3",
+      "section": "B",
+      "title": "Recolección controlada de referencias",
+      "preconditions": "np.memmap por ruta; doble gc.collect().",
+      "procedure": "Liberar referencia; forzar recolección (dos pasadas); verificar que el finalizador del mmap se ejecutó (maps=0).",
+      "observed": "vivo=1; tras del+doble gc: maps=0 (status=complete)",
+      "evidence": "la recolección controlada finaliza el mmap y desmapea sin intervención de _mmap.close()",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-B4",
+      "section": "B",
+      "title": "Desaparición de TODAS las entradas por (dev,ino)",
+      "preconditions": "np.memmap por ruta; barrido por identidad.",
+      "procedure": "Tras la liberación segura, comprobar que entries_for_identity devuelve 0 (no solo 'la primera').",
+      "observed": "entradas por identidad: antes=1 después=0 (status antes=complete después=complete)",
+      "evidence": "la acreditación de cierre usa TODAS las entradas por identidad (no una sola); el recuento llega a 0",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-B5",
+      "section": "B",
+      "title": "Fds residuales y propiedad (por ruta)",
+      "preconditions": "np.memmap por ruta; el motor no abre fd propio.",
+      "procedure": "Verificar que tras la liberación segura no queda ningún fd con la identidad (el duplicado del mmap se cerró; el motor no poseía fd_mm).",
+      "observed": "fds vivos=[5]; residuales tras liberar=[] (complete vivo=True muerto=True)",
+      "evidence": "el único fd con la identidad era el duplicado del mmap; al finalizar, queda [] : el motor no debe atribuirse ese recurso",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-B6",
+      "section": "B",
+      "title": "Referencia externa viva impide la liberación",
+      "preconditions": "np.memmap + una referencia externa fuera del control del motor.",
+      "procedure": "El motor ejecuta la secuencia segura sobre sus referencias; la referencia externa permanece. Comprobar que el mapeo NO desaparece.",
+      "observed": "vivo=1; tras liberar refs del motor (ext. viva)=1 (status=complete)",
+      "evidence": "cuando una referencia externa permanece viva, la liberación segura NO puede acreditarse: el mapeo debe seguir vivo; no se usa _mmap.close() forzado para superarlo",
+      "exception": null,
+      "verdict": "UNKNOWN"
+    },
+    {
+      "id": "R2-C-A",
+      "section": "C",
+      "title": "Alternativa A: fd motor + magic-link (segura)",
+      "preconditions": "Motor abre fd; NumPy vía magic-link /proc/self/fd/N.",
+      "procedure": "Secuencia segura (sin _mmap.close): liberar el array + gc; verificar maps=0, que el fd duplicado del mmap se cerró y que el fd del MOTOR sigue abierto (NumPy no lo cierra).",
+      "observed": "NumPy abrió=['/proc/self/fd/4']; vivos fds=[4, 6] (complete=True); tras liberar: maps=0 fds=[4] (complete=True) fd_motor_abierto=True",
+      "evidence": "A (segura): el motor libera el array y gc finaliza el mmap (fd duplicado cerrado); el fd del motor [4] permanece abierto y es responsabilidad del motor, no de NumPy",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-C-B",
+      "section": "C",
+      "title": "Alternativa B: NumPy abre por ruta (segura)",
+      "preconditions": "np.memmap(path); el motor NO abre fd.",
+      "procedure": "Secuencia segura: liberar el array + gc; verificar maps=0 y que no queda ningún fd con la identidad (el duplicado del mmap se cerró con el finalizador).",
+      "observed": "NumPy abrió=['/data/data/com.termux/files/usr/tmp/feas_d18_r2_6ib_p266/cb.bin']; vivos fds=[5] (complete=True); tras liberar: maps=0 residuales=[] (complete=True)",
+      "evidence": "B (segura): NumPy abre por ruta y su fd duplicado se cierra solo al finalizar; el motor no posee fd_mm que cerrar",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-C-C",
+      "section": "C",
+      "title": "Alternativa C: fileobj entregado a NumPy (segura)",
+      "preconditions": "fileobj propio entregado a np.memmap.",
+      "procedure": "Secuencia segura: liberar el array + gc; verificar maps=0, fd duplicado cerrado, y que el fd del fileobj (motor) sigue abierto (NumPy no abrió nada).",
+      "observed": "NumPy abrió=[]; vivos fds=[4, 5] (complete=True); tras liberar: maps=0 fds=[4] (complete=True) fileobj_abierto=True",
+      "evidence": "C (segura): NumPy no abre nada (nullcontext); el mapeo se libera vía gc; el fileobj [4] es del motor y permanece abierto",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-D1",
+      "section": "D",
+      "title": "Liberación incompleta (vista retenida)",
+      "preconditions": "np.memmap + vista no liberada en la secuencia.",
+      "procedure": "Ejecutar la secuencia segura solo sobre la raíz; la vista queda viva. Verificar que el mapeo NO desaparece.",
+      "observed": "vivo=1; tras liberar solo la raíz=1 (status=complete)",
+      "evidence": "la liberación incompleta deja el mapeo vivo; no se usa _mmap.close() forzado para superar la vista; el resultado no puede ser PASS ni autorizar EXIT_OK",
+      "exception": null,
+      "verdict": "UNKNOWN"
+    },
+    {
+      "id": "R2-D2",
+      "section": "D",
+      "title": "Referencia retenida impide acreditar cierre",
+      "preconditions": "np.memmap + referencia retenida fuera del alcance del motor.",
+      "procedure": "El motor no puede localizar/liberar la referencia retenida; verificar que el mapeo permanece y que NO se fuerza _mmap.close().",
+      "observed": "vivo=1; tras secuencia segura (retenida viva)=1 (status=complete)",
+      "evidence": "una referencia retenida impide acreditar el cierre; el escenario termina en UNKNOWN/fallo cerrado, no en PASS; el cierre forzado está prohibido (C5 histórico)",
+      "exception": null,
+      "verdict": "UNKNOWN"
+    },
+    {
+      "id": "R2-D3",
+      "section": "D",
+      "title": "Fallos durante flush no bloquean la liberación",
+      "preconditions": "np.memmap writable; flush normal + liberación sin flush.",
+      "procedure": "Confirmar que flush funciona y persiste; luego liberar por referencias+gc SIN flush y verificar unmapping.",
+      "observed": "flush_exc=None; persistido=True; maps tras liberar=0 (status=complete)",
+      "evidence": "el flush no es prerrequisito de la liberación segura; un error de flush (ValueError 'mmap closed or invalid' sobre mapping ya cerrado, observado en sonda previa) se surfacea pero no bloquea el unmapping por gc; en tmpfs no se pudo forzar un fallo de I/O de flush",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-D4",
+      "section": "D",
+      "title": "Cierre seguro sin errores (vía finalizador)",
+      "preconditions": "np.memmap por ruta; liberación por referencias+gc.",
+      "procedure": "Verificar que el camino seguro (finalizador de gc) cierra sin excepción y desmapea; NO se invoca _mmap.close() (ver C5 histórico).",
+      "observed": "vivo=1; tras liberar+gc: maps=0 excepción_cierre=None (status=complete)",
+      "evidence": "el cierre seguro por finalizador no lanza excepción; el _mmap.close() forzado (SIGSEGV en C5) queda explícitamente excluido de R2",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-C1",
+      "section": "R2-C",
+      "title": "Inventario COMPLETO de fds (R2-A)",
+      "preconditions": "dir sintético con 1 entrada accesible (nombre entero).",
+      "procedure": "fds_with_identity() sobre dir accesible; verificar complete=True, matched=[3], errors vacío y modo de enumeración registrado.",
+      "observed": "complete=True; matched=[3]; errors=[]; enum_mode=dirfd; enum_dirfd=4",
+      "evidence": "R2-A: sin errores de enumeración ni de inspección el inventario es COMPLETO y puede respaldar acreditación.",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-C2",
+      "section": "R2-C",
+      "title": "Entrada que desaparece durante el recorrido (Caso B)",
+      "preconditions": "B1: dir sintético con os.scandir real y unlink de '5' antes de os.stat(). B2: /proc/self/fd real cerrando victim_fd=5 durante la inspección.",
+      "procedure": "fds_with_identity() con os.scandir(dirfd) en línea; verificar detección real de ENOENT sin ocultamiento, complete=False y clasificación conservadora (B1 DESCRIPTOR_DESAPARECIDO; B2 UNKNOWN_CAUSE sobre exactamente victim_fd). R3-B: UNKNOWN solo si todo se verifica; ocultamiento o clasificación errónea -> FAIL.",
+      "observed": "B1_fs_ok=True (complete=False, errors=[{'name': '5', 'error': \"FileNotFoundError: [Errno 2] No such file or directory: '5'\", 'exception_type': 'FileNotFoundError', 'errno': 2, 'phase': 'inspeccion', 'classification': 'DESCRIPTOR_DESAPARECIDO', 'context': {'phase': 'inspeccion', 'fd_dir': '/data/data/com.termux/files/usr/tmp/feas_r2c_api4blqo', 'entry': '5'}}], classes={'DESCRIPTOR_DESAPARECIDO': 1}); B2_proc_real_ok=True (victim_fd=5, closed_victim=True, complete=False, errors=[{'name': '5', 'error': \"FileNotFoundError: [Errno 2] No such file or directory: '5'\", 'exception_type': 'FileNotFoundError', 'errno': 2, 'phase': 'inspeccion', 'classification': 'UNKNOWN_CAUSE', 'context': {'phase': 'inspeccion', 'fd_dir': '/proc/self/fd', 'entry': '5'}}])",
+      "evidence": "R2-B/R3-B/R6-R3 (Caso B): ENOENT no se ignora ni se filtra; en FS regular -> DESCRIPTOR_DESAPARECIDO y en /proc/self/fd real con cierre concurrente -> UNKNOWN_CAUSE + complete=False -> UNKNOWN.",
+      "exception": null,
+      "verdict": "UNKNOWN"
+    },
+    {
+      "id": "R2-C3",
+      "section": "R2-C",
+      "title": "Entrada inaccesible (permisos)",
+      "preconditions": "dir sintético con symlink '9' a objetivo en subdirectorio sin permiso execute (euid no root).",
+      "procedure": "fds_with_identity() sobre dir con entrada no accesible; verificar complete=False y clasificación DESCRIPTOR_INACCESIBLE (errno/tipo conservados). R3-B: UNKNOWN solo si la clasificación es correcta y el inventario es incompleto; clasificación incorrecta -> FAIL.",
+      "observed": "complete=False; errors=[{'name': '9', 'error': \"PermissionError: [Errno 13] Permission denied: '9'\", 'exception_type': 'PermissionError', 'errno': 13, 'phase': 'inspeccion', 'classification': 'DESCRIPTOR_INACCESIBLE', 'context': {'phase': 'inspeccion', 'fd_dir': '/data/data/com.termux/files/usr/tmp/feas_r2c_ntgbubpi', 'entry': '9'}}]; error_classes={'DESCRIPTOR_INACCESIBLE': 1}",
+      "evidence": "R2-B/R3-B: EACCES -> DESCRIPTOR_INACCESIBLE; inventario INCOMPLETO -> UNKNOWN (nunca PASS).",
+      "exception": null,
+      "verdict": "UNKNOWN"
+    },
+    {
+      "id": "R2-C4",
+      "section": "R2-C",
+      "title": "Error de enumeración del directorio (R2-A)",
+      "preconditions": "fd_dir inexistente: ruta /tmp (no procfs) y ruta /proc/... (procfs).",
+      "procedure": "fds_with_identity() sobre un fd_dir que no se puede abrir; verificar que NO lanza, devuelve inventario INCOMPLETO y registra phase=enumeracion con clasificación adecuada.",
+      "observed": "casos={'no-procfs': (True, True, True, True), 'procfs': (True, True, True, True)}",
+      "evidence": "R2-A: el error de enumeración se captura (no propaga), el inventario es INCOMPLETO -> escenarios dependientes van a UNKNOWN, nunca FAIL artificial. R2-B: procfs -> ERROR_PROCFS; sin evidencia suficiente -> UNKNOWN_CAUSE.",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-C5",
+      "section": "R2-C",
+      "title": "Error de procfs durante la inspección (R2-B/R3-C)",
+      "preconditions": "mecánica unitaria determinista + inventario REAL de /proc/self/fd del entorno.",
+      "procedure": "Verificar (1) mecánica del clasificador y (2) PRESENCIA real de un error de inspección clasificado ERROR_PROCFS con errno y contexto compatibles (no basta error genérico). Sin evidencia suficiente del entorno -> UNKNOWN, no PASS (R3-C).",
+      "observed": "mecánica={'ENOENT_procfs_sin_fdinfo_->_UNKNOWN_CAUSE': True, 'ENOENT_no_procfs_->_DESAPARECIDO': True, 'EACCES_->_INACCESIBLE': True, 'EIO_procfs_->_ERROR_PROCFS': True}; inventario_real_complete=True; errors=0; clases={}; ERROR_PROCFS_inspeccion_con_errno_compatible=[]",
+      "evidence": "R2-B/R3-C/R3-D: ENOENT en procfs sin fdinfo -> UNKNOWN_CAUSE (no se atribuye automáticamente a procfs); ERROR_PROCFS se mantiene solo con evidencia suficiente (errno compatible y contexto procfs).",
+      "exception": null,
+      "verdict": "UNKNOWN"
+    },
+    {
+      "id": "R2-C6",
+      "section": "R2-C",
+      "title": "Propagación de UNKNOWN a escenarios dependientes",
+      "preconditions": "inventario FORZADAMENTE incompleto (os.scandir real + unlink de '3' antes de inspección).",
+      "procedure": "Aplicar la regla de acreditación de A1/B1/B5 sobre el inventario incompleto; verificar que A/B/C van a UNKNOWN y no a PASS.",
+      "observed": "complete=False; verdictos=[UNKNOWN, UNKNOWN, UNKNOWN]",
+      "evidence": "R2-C/R1-C: cualquier escenario cuya acreditación dependa del inventario propaga UNKNOWN; ningún PASS desde incompleto.",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-C7",
+      "section": "R2-C",
+      "title": "Sin FAIL artificial por error de enumeración (R3-A)",
+      "preconditions": "os.scandir(dirfd) lanzado a OSError(EIO) al abrir y a mitad de iteración durante la enumeración.",
+      "procedure": "Verificar dos propiedades independientes: P1 el error NO escapa de fds_with_identity(); P2 el controlador recibe complete=False y asigna UNKNOWN, nunca PASS ni FAIL artificial. PASS solo si ambas se verifican (R3-A).",
+      "observed": "P1_no_propagacion=True (propagada=None, mid=None); P2_controlador_UNKNOWN=True (verdict=UNKNOWN, mid=UNKNOWN); complete=False, mid_complete=False; errors=[{'name': None, 'error': 'OSError: [Errno 5] enumeración caída', 'exception_type': 'OSError', 'errno': 5, 'phase': 'enumeracion', 'classification': 'UNKNOWN_CAUSE', 'context': {'phase': 'enumeracion', 'fd_dir': '/data/data/com.termux/files/usr/tmp/feas_r2c_2l1b9h4p', 'entry': None}}]",
+      "evidence": "R2-A/R3-A/R6-R3: la imposibilidad de enumerar (apertura o iteración) se registra en el inventario; no escapa al controlador y este asigna UNKNOWN, sin PASS y sin FAIL artificial.",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-C8",
+      "section": "R2-C",
+      "title": "Origen del descriptor fantasma y eliminación Caso A (R6-R2/R6-R3)",
+      "preconditions": "entorno real: /proc/self/fd; comparadores os.listdir(path) (3x) y os.listdir(dirfd) (1x) frente a fds_with_identity() corregido con os.scandir(dirfd) en línea.",
+      "procedure": "Verificar (1) reproducción determinista de la entrada transitoria ENOENT en os.listdir(path) y os.listdir(dirfd); (2) Caso A en fds_with_identity() (enum_mode='dirfd', complete=True, errors=[]) sin ignorar ENOENT ni filtrar descriptores.",
+      "observed": "evidencia={\"entries\": [\"0\", \"1\", \"2\", \"3\", \"4\"], \"listdir_path_stat_fail\": [[\"4\", 2], [\"4\", 2], [\"4\", 2]], \"listdir_path_readlink_fail\": [[\"4\", 2], [\"4\", 2], [\"4\", 2]], \"listdir_path_fdinfo\": [[\"4\", 2], [\"4\", 2], [\"4\", 2]], \"listdir_path_ghost_observed\": [\"4\"], \"listdir_path_ghost_passes\": [[\"4\"], [\"4\"], [\"4\"]], \"listdir_dirfd_ghost\": [[\"5\", 2]], \"scandir_inline_enum_mode\": \"dirfd\", \"scandir_inline_complete\": true, \"scandir_inline_errors\": []}; listdir_repro=True; dirfd_listdir_repro=True; caso_a_ok=True",
+      "evidence": "HECHO DEMOSTRADO (R6-R2/R6-R3): el antiguo 'fd 3/5/6/9/10' no era un fallo de procfs sino el descriptor interno (opendir o dup_fd=F_DUPFD_CLOEXEC) creado por os.listdir(), leído por readdir() y cerrado con closedir() ANTES de retornar la lista. Con os.scandir(dirfd) + inspección en línea antes de agotar el iterador, dup_fd sigue vivo durante os.stat(name, dir_fd=dirfd) y Caso A queda resuelto (complete=True, errors=[]) conservando detección de desapariciones reales (ver R2-C2 Caso B).",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-C9",
+      "section": "R2-C",
+      "title": "Descriptor mantenido tras eliminar su ruta: identidad por fstat (R6-R4)",
+      "preconditions": "dir temporal creado y abierto con os.open(O_RDONLY | O_DIRECTORY); fstat inicial acredita st_dev/st_ino; sin enumeración tras la eliminación (R2-C8/R2-C12 cubren la enumeración anclada con directorio existente).",
+      "procedure": "Demostrar: (1) apertura válida; (2) identidad inicial válida; (3) desaparición efectiva de la ruta tras shutil.rmtree; (4) os.fstat(dirfd) posterior exitoso con la misma st_dev/st_ino; (5) cierre explícito correcto en finally. Sin os.listdir/os.scandir tras la eliminación.",
+      "observed": "open_ok=True; dev_before=65088; ino_before=2395688; initial_identity_valid=True; path_gone=True; dev_after=65088; ino_after=2395688; fstat_after_ok=True; identity_same=True; close_ok=True; close_error=None; unexpected_error=None; phase_reached=completado",
+      "evidence": "R6-R4: la persistencia del descriptor se acredita por identidad fstat (st_dev/st_ino) tras eliminar la entrada de ruta, sin exigir enumerabilidad posterior. La expectativa R6-R3 de os.listdir(dirfd) tras rmtree no es portable (FileNotFoundError en Android/Termux con el descriptor abierto). PASS exige las cinco condiciones; si la apertura/identidad inicial no puede acreditarse se aplica UNKNOWN conservador; si la identidad difiere, la ruta persiste, el fstat posterior falla o el cierre falla, es FAIL probado. Ninguna excepción inesperada se convierte en PASS.",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-C10",
+      "section": "R2-C",
+      "title": "Propagación en escenarios REALES A/B/C (R3-E)",
+      "preconditions": "escenarios reales test_a1/b1/b5/c_b (memmap+maps reales) con el inventario de fds controlado: INCOMPLETO y COMPLETO.",
+      "procedure": "Verificar que los escenarios REALES asignan UNKNOWN con inventario incompleto y que el contraste con inventario COMPLETO (A1/B1/C-B -> PASS) demuestra que el UNKNOWN depende de la regla, no es hardcodeado. No se usa una función simplificada aislada.",
+      "observed": "resultados={'A1': {'incompleto': ['UNKNOWN'], 'completo': ['PASS']}, 'B1': {'incompleto': ['UNKNOWN'], 'completo': ['PASS']}, 'B5': {'incompleto': ['UNKNOWN'], 'completo': ['FAIL']}, 'C-B': {'incompleto': ['UNKNOWN'], 'completo': ['PASS']}}; errores=[]",
+      "evidence": "R3-E: los escenarios A/B/C del arnés consumen inv.complete y asignan UNKNOWN desde inventario incompleto; verificado sobre el código real de los escenarios.",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-C11",
+      "section": "R2-C",
+      "title": "Cierre de dirfd ante error de enumeración (R4-A)",
+      "preconditions": "os.open() OK; os.scandir(dirfd) lanzado a OSError(EIO) al abrir y a mitad de iteración; tercera pasada con os.close forzado a fallar.",
+      "procedure": "Verificar que no hay fuga de descriptor (el dirfd abierto se cierra tras el fallo de enumeración), que el inventario es INCOMPLETO y que un fallo de cierre se registra (no se oculta).",
+      "observed": "dirfds_abiertos=[4, 4, 4]; descriptores_sin_cerrar=[]; complete=False; mid_complete=False; errors=[{'name': None, 'error': 'OSError: [Errno 5] scandir(dirfd) fallo forzado', 'exception_type': 'OSError', 'errno': 5, 'phase': 'enumeracion', 'classification': 'UNKNOWN_CAUSE', 'context': {'phase': 'enumeracion', 'fd_dir': '/data/data/com.termux/files/usr/tmp/feas_r2c_r0fq6vwl', 'entry': None}}]; nota_cierre_registrada=True",
+      "evidence": "R4-A: si la apertura OK y la enumeración (apertura o iteración de os.scandir(dirfd)) falla, el descriptor se cierra antes de retornar; no queda descriptor abierto fuera de la propiedad del llamante; los fallos de cierre se registran y el inventario no se declara acreditado.",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-C12",
+      "section": "R2-C",
+      "title": "Inspección relativa al descriptor vs recorrido por ruta (R4-B)",
+      "preconditions": "dir sintético con entrada '5'. Parte 1: modo dirfd natural. Parte 2: os.open forzado a fallar -> modo path.",
+      "procedure": "Verificar que en modo dirfd las inspecciones son RELATIVAS al descriptor (dir_fd establecido, nombre sin resolver la ruta) y el descriptor se cierra al finalizar; que el modo path es recorrido NO anclado (sin dir_fd, ruta nominal resuelta).",
+      "observed": "modo_dirfd: enum_mode=dirfd, dirfd=4, inspecciones_ancladas=[('5', 4)], inspecciones_por_ruta=[], descriptor_cerrado=True; modo_path: enum_mode=path, matched=[5], inspecciones_sin_dirfd=1, ruta_nominal_resuelta=True",
+      "evidence": "R4-B: modo dirfd inspecciona RELATIVO al descriptor (no resuelve de nuevo la ruta nominal) y cierra el descriptor al finalizar; modo path es no anclado y no se le atribuyen las garantías del modo dirfd.",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-C13",
+      "section": "R2-C",
+      "title": "Propagación real del fallo de cierre final de dirfd en A/B/C y controlador (R5-B/R6)",
+      "preconditions": "Etapa 1: dir sintético con entrada '5' y contraste limpio. Etapa 2: los 7 escenarios reales A/B/C (test_a1, test_b1, test_b2, test_b5, test_c_a, test_c_b, test_c_c) con fallo real inyectado de os.close(dirfd) en fds_with_identity() ejecutados vía run_controller(). Etapa 3: contraste real A/B/C sin fallo de os.close(dirfd).",
+      "procedure": "Eliminar el cálculo manual de P5; verificar: (1) modo dirfd; (2) cierre intentado; (3) error phase='cierre' con contexto; (4) inventario complete=False vs contraste limpio en d; (5) propagación del mismo objeto FdInventory (id único) a los 7 escenarios reales A/B/C y run_controller() -> UNKNOWN sin PASS ni FAIL artificial; (6) no PASS ni cierre efectivo afirmado; (7) diferenciación de R2-C11; y contraste real A/B/C en /proc.",
+      "observed": "P1_modo_dirfd=True; P2_cierre_intentado=True; P3_error_registrado=True; P4_incompleto_y_contraste_d=True; P5_propagacion_real_ABC=True (calls=13, unique_ids=13, close_injections=13, verdictos_ABC={'R2-A1': 'UNKNOWN', 'R2-B1': 'UNKNOWN', 'R2-B2': 'UNKNOWN', 'R2-B5': 'UNKNOWN', 'R2-C-A': 'UNKNOWN', 'R2-C-B': 'UNKNOWN', 'R2-C-C': 'UNKNOWN'}, counts={'PASS': 0, 'FAIL': 0, 'UNKNOWN': 7}, global=UNKNOWN); P6_no_PASS_ni_cierre_afirmado=True; P7_distinto_de_R2-C11=True; Etapa3_contraste_real_ABC={'all_complete': True, 'counts': {'PASS': 7, 'FAIL': 0, 'UNKNOWN': 0}, 'global': 'PASS', 'verdictos': {'R2-A1': 'PASS', 'R2-B1': 'PASS', 'R2-B2': 'PASS', 'R2-B5': 'PASS', 'R2-C-A': 'PASS', 'R2-C-B': 'PASS', 'R2-C-C': 'PASS'}, 'calls': [('test_a1', True, [], []), ('test_a1', True, [], []), ('test_b1', True, [], []), ('test_b1', True, [], []), ('test_b2', True, [], []), ('test_b5', True, [], []), ('test_b5', True, [], []), ('test_c_a', True, [], []), ('test_c_a', True, [], []), ('test_c_b', True, [], []), ('test_c_b', True, [], []), ('test_c_c', True, [], []), ('test_c_c', True, [], [])]}; traza_inyeccion_ABC=[('test_a1', 491106254992, 4, ['cierre'], [9]), ('test_a1', 491106264912, 4, ['cierre'], [9]), ('test_b1', 491106255232, 4, ['cierre'], [9]), ('test_b1', 491106265072, 4, ['cierre'], [9]), ('test_b2', 491106264832, 4, ['cierre'], [9]), ('test_b5', 491106056560, 4, ['cierre'], [9]), ('test_b5', 491178044896, 4, ['cierre'], [9]), ('test_c_a', 491106255712, 5, ['cierre'], [9]), ('test_c_a', 491106265632, 5, ['cierre'], [9]), ('test_c_b', 491106255552, 4, ['cierre'], [9]), ('test_c_b', 491106265472, 4, ['cierre'], [9]), ('test_c_c', 491106255872, 6, ['cierre'], [9]), ('test_c_c', 491106265952, 5, ['cierre'], [9])]; errors_d=[{'name': 4, 'error': 'OSError: [Errno 9] cierre final forzado fallido', 'exception_type': 'OSError', 'errno': 9, 'phase': 'cierre', 'classification': 'UNKNOWN_CAUSE', 'context': {'phase': 'cierre', 'fd_dir': '/data/data/com.termux/files/usr/tmp/feas_r2c_nty35p1e', 'entry': 4}, 'note': 'cierre final de dirfd fallido (descriptor 4); no se afirma que quedó cerrado'}]; matched_d=[5]",
+      "evidence": "R5-A/R5-B/R6/R6-R3: inyección real de os.close(dirfd) dentro de fds_with_identity() y propagación comprobada sin sustitución a los 7 escenarios reales A/B/C y al controlador real (global=UNKNOWN, 0 PASS, 0 FAIL, phase='cierre' como causa única). En Etapa 3, el contraste real A/B/C sobre /proc/self/fd sin fallo de close() logra inventario completo (13/13 complete=True) y 7/7 PASS tras la corrección R6-R3 (os.scandir(dirfd) en línea), aislando causalmente el fallo de cierre final -> PASS.",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R2-C14",
+      "section": "R2-C",
+      "title": "Regresión de precedencia local FAIL > UNKNOWN > PASS de R2-C13 (R6-R1)",
+      "preconditions": "Invoca run_controller() + adjudicate_r2c13_verdict() (función real de adjudicación de R2-C13) sobre 8 combinaciones de core_ok, contrast_all_complete, con_counts y con_global.",
+      "procedure": "Demostrar FAIL|PASS->FAIL, PASS|FAIL->FAIL (completo e incompleto+UNKNOWN y excepción), PASS|UNKNOWN->UNKNOWN, PASS|PASS incompleto->UNKNOWN y PASS|PASS completo->PASS.",
+      "observed": "all_ok=True; cases=[{'case': 'C1_core_FAIL_contraste_PASS', 'core_ok': False, 'contrast_all_complete': True, 'con_counts': {'PASS': 7, 'FAIL': 0, 'UNKNOWN': 0}, 'con_global': 'PASS', 'expected': 'FAIL', 'got': 'FAIL', 'ok': True}, {'case': 'C2_core_PASS_contraste_FAIL', 'core_ok': True, 'contrast_all_complete': True, 'con_counts': {'PASS': 6, 'FAIL': 1, 'UNKNOWN': 0}, 'con_global': 'FAIL', 'expected': 'FAIL', 'got': 'FAIL', 'ok': True}, {'case': 'C3_core_PASS_contraste_FAIL_incompleto_y_UNKNOWN', 'core_ok': True, 'contrast_all_complete': False, 'con_counts': {'PASS': 1, 'FAIL': 1, 'UNKNOWN': 5}, 'con_global': 'FAIL', 'expected': 'FAIL', 'got': 'FAIL', 'ok': True}, {'case': 'C4_core_PASS_contraste_FAIL_excepcion_e_incompleto', 'core_ok': True, 'contrast_all_complete': False, 'con_counts': {'PASS': 6, 'FAIL': 1, 'UNKNOWN': 0}, 'con_global': 'FAIL', 'expected': 'FAIL', 'got': 'FAIL', 'ok': True}, {'case': 'C5_core_PASS_contraste_UNKNOWN_completo', 'core_ok': True, 'contrast_all_complete': True, 'con_counts': {'PASS': 6, 'FAIL': 0, 'UNKNOWN': 1}, 'con_global': 'UNKNOWN', 'expected': 'UNKNOWN', 'got': 'UNKNOWN', 'ok': True}, {'case': 'C6_core_PASS_contraste_UNKNOWN_incompleto', 'core_ok': True, 'contrast_all_complete': False, 'con_counts': {'PASS': 0, 'FAIL': 0, 'UNKNOWN': 7}, 'con_global': 'UNKNOWN', 'expected': 'UNKNOWN', 'got': 'UNKNOWN', 'ok': True}, {'case': 'C7_core_PASS_contraste_PASS_incompleto', 'core_ok': True, 'contrast_all_complete': False, 'con_counts': {'PASS': 7, 'FAIL': 0, 'UNKNOWN': 0}, 'con_global': 'PASS', 'expected': 'UNKNOWN', 'got': 'UNKNOWN', 'ok': True}, {'case': 'C8_core_PASS_contraste_PASS_completo', 'core_ok': True, 'contrast_all_complete': True, 'con_counts': {'PASS': 7, 'FAIL': 0, 'UNKNOWN': 0}, 'con_global': 'PASS', 'expected': 'PASS', 'got': 'PASS', 'ok': True}]",
+      "evidence": "R6-R1: adjudicate_r2c13_verdict() respeta estrictamente FAIL > UNKNOWN > PASS usando los resultados reales del controlador (`con_counts` y `con_global`), sin ignorar FAIL por incompletitud ni requerir copia separada de la regla.",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R1-A1",
+      "section": "R1-A",
+      "title": "Lectura COMPLETA con coincidencia",
+      "preconditions": "maps sintético: 1 línea válida coincide + 2 válidas sin coincidencia.",
+      "procedure": "parse_maps() sobre un maps sintético totalmente interpretable; verificar status=complete y recuento por identidad == 1.",
+      "observed": "status=complete; recuento=1; no_interpretables=0; error=None",
+      "evidence": "R1-A: con lectura COMPLETA y coincidencia, el recuento es fiable y se declara PASS (no se descartan líneas, simplemente no hay ninguna no interpretable).",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R1-A2",
+      "section": "R1-A",
+      "title": "Lectura COMPLETA sin coincidencia",
+      "preconditions": "maps sintético: 0 líneas coinciden; todas válidas.",
+      "procedure": "parse_maps() sobre maps sintético completo sin coincidencia; verificar status=complete y recuento == 0 declarado tras lectura COMPLETA (R1-A: solo declarar cero tras lectura completa).",
+      "observed": "status=complete; recuento=0; no_interpretables=0; error=None",
+      "evidence": "R1-A: una lectura COMPLETA sin coincidencia permite declarar legítimamente cero mappings (sin riesgo de línea descartada).",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R1-A3",
+      "section": "R1-A",
+      "title": "Coincidencia + líneas no interpretables",
+      "preconditions": "maps sintético: 1 línea coincide + 3 líneas NO interpretables.",
+      "procedure": "parse_maps() sobre maps con líneas no interpretables; verificar que status=incomplete y que el escenario va a UNKNOWN (R1-A: líneas no interpretables -> UNKNOWN, sin descartarlas).",
+      "observed": "status=incomplete; recuento_sin_garantia=1; no_interpretables=3; error=None",
+      "evidence": "R1-A: aunque haya una coincidencia, la presencia de líneas no interpretables hace la lectura INCOMPLETA; no se puede acreditar el cierre -> UNKNOWN (jamás PASS/FAIL sobre lectura incompleta).",
+      "exception": null,
+      "verdict": "UNKNOWN"
+    },
+    {
+      "id": "R1-A4",
+      "section": "R1-A",
+      "title": "/proc/self/maps no disponible o ilegible",
+      "preconditions": "ruta de maps que no existe (origen ILEGIBLE).",
+      "procedure": "parse_maps() sobre una ruta inexistente; verificar status=unreadable y que el escenario va a UNKNOWN (R1-A).",
+      "observed": "status=unreadable; error=FileNotFoundError: [Errno 2] No such file or directory: '/data/data/com.termux/files/usr/tmp/feas_d18_r2_6ib_p266/no_existe_maps_xyz'; entradas=0; no_interpretables=0",
+      "evidence": "R1-A: cuando el origen no se puede leer, la acreditación de cierre es imposible -> UNKNOWN (no se simula ni se descarta).",
+      "exception": null,
+      "verdict": "UNKNOWN"
+    },
+    {
+      "id": "R1-B1",
+      "section": "R1-B",
+      "title": "Inventario COMPLETO de /proc/self/fd",
+      "preconditions": "dir sintético con 1 entrada accesible (nombre entero).",
+      "procedure": "fds_with_identity() sobre dir accesible; verificar complete=True, matched incluye la entrada y errors vacío (R1-B).",
+      "observed": "complete=True; matched=[3]; errors=[]",
+      "evidence": "R1-B: inventario sin errores -> complete; la acreditación puede basarse en él para PASS.",
+      "exception": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "R1-B2",
+      "section": "R1-B",
+      "title": "Inventario INCOMPLETO (/proc/self/fd con error)",
+      "preconditions": "dir sintético con 1 entrada válida + 1 symlink roto.",
+      "procedure": "fds_with_identity() sobre dir con entrada no accesible; verificar complete=False, errors no vacío y que el escenario va a UNKNOWN (R1-B: inventario incompleto -> UNKNOWN, nunca PASS).",
+      "observed": "complete=False; matched=[3]; errors=[{'name': '4', 'error': \"FileNotFoundError: [Errno 2] No such file or directory: '4'\", 'exception_type': 'FileNotFoundError', 'errno': 2, 'phase': 'inspeccion', 'classification': 'DESCRIPTOR_DESAPARECIDO', 'context': {'phase': 'inspeccion', 'fd_dir': '/data/data/com.termux/files/usr/tmp/feas_r1b_b_5bm410', 'entry': '4'}}]",
+      "evidence": "R1-B: un error de stat (descriptor desaparecido/inaccesible) NO se ignora; marca el inventario como incompleto y fuerza UNKNOWN en cualquier escenario que dependa de él.",
+      "exception": null,
+      "verdict": "UNKNOWN"
+    }
+  ],
+  "counts": {
+    "PASS": 30,
+    "FAIL": 0,
+    "UNKNOWN": 9
+  },
+  "global_verdict": "UNKNOWN"
+}
